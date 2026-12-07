@@ -7,106 +7,113 @@ tags:
   - jaxon
 ---
 
-Welcome to Jaxon, Matt. This is your path from **"new to Optimizely"** to **"can pick up a CMS 13 upgrade ticket on any of our clients"**. It's built on the general [[work/onboarding|New Developer Onboarding]] page, with an extra Week 0 for Optimizely basics and a tour of every client.
+Welcome to Jaxon, Matt. You're joining as a **manager**, so this page skips the coding path in [[work/onboarding|New Developer Onboarding]]. The goal is to know the tech stack, the clients, and how the work runs well enough to **follow a standup, read a ticket, and ask the right questions in a client call**.
 
 | Week | Goal | Where |
 |---|---|---|
-| 0 | How Optimizely CMS works at all | This page, then the official docs |
-| 1 | What CMS 13 changed | [[work/onboarding#week-1--platform-and-vocabulary\|General onboarding, Week 1]] |
-| 2 | How we run an upgrade | [[work/onboarding#week-2--how-an-upgrade-actually-runs\|General onboarding, Week 2]] |
-| 3 | Our clients and what makes each one different | [[#week-3--client-tour\|Client tour]] below |
+| 1 | The tech stack and the vocabulary | [[#the-stack-in-one-page\|The stack]] and [[#vocabulary-youll-hear\|Vocabulary]] below |
+| 2 | How an upgrade runs, and what makes it slip | [[#how-an-upgrade-runs\|How an upgrade runs]] below |
+| 3 | Our clients and what makes each one different | [[#client-tour\|Client tour]] below |
 
-> [!tip] Every client codebase you'll open still starts on CMS 12
-> Most of our work is moving them to CMS 13. So the basics come first, then what CMS 13 changes, because you'll be reading CMS 12 code and writing CMS 13 code.
+> [!tip] One sentence that explains most of the work
+> Every client we have is on **Optimizely CMS 12**, and most of our work is **upgrading them to CMS 13**. OxyChem is the first one done.
 
 ---
 
-## Week 0 — Optimizely CMS basics
+## The stack in one page
 
-The wiki doesn't cover these, because it assumes you already know them. Use the official sources:
-
-- **Optimizely developer docs, CMS section:** <https://docs.developers.optimizely.com/content-management-system/docs>
-- **Optimizely Academy** (free courses): <https://academy.optimizely.com>
-
-### Build the Alloy sample site
-
-Alloy is Optimizely's sample site. Building one is the fastest way to see every concept below in real code. Run this from a folder **outside any git repo**, such as `C:\dev`:
-
-```bash
-dotnet new install EPiServer.Templates
-dotnet new epi-alloy-mvc --name AlloyPlayground -o AlloyPlayground
-```
-
-`-o` matters. Without it, the template writes into the current folder and tries to overwrite whatever `.gitignore` and `README.md` are already there.
-
-The template generates a **CMS 13** site (`EPiServer.CMS` 13.5.0 on `net10.0`), so you'll be learning the basics on the new version. It uses SQL Server Express LocalDB and local ASP.NET Identity logins, so you don't need an Opti ID account. Follow the generated `README.md` for the database step. When you can log in at `/ui/cms`, create a page, and see it render, Week 0 is done.
-
-*Verified 2026-12-07 against `EPiServer.Templates` 2.1.0. Re-check what a newer template targets with `grep -E "TargetFramework|EPiServer.CMS\"" AlloyPlayground/AlloyPlayground.csproj`.*
-
-> [!note] The client code you'll read is CMS 12
-> The basics below are the same in both versions. The differences are in the namespaces, the startup code, and the `/episerver/cms` → `/ui/cms` editor URL — which is exactly what Weeks 1 and 2 cover.
-
-### The concepts to learn
-
-| Concept | What it is | Where you'll see it in client code |
+| Layer | What it is | Why it matters to you |
 |---|---|---|
-| **Content type** | A C# class that defines an editable thing: a page (`PageData`), a block (`BlockData`), or a file (`MediaData`) | `Models/Pages/*.cs`, `Models/Blocks/*.cs` |
-| **Property** | A field on a content type that editors fill in, like `XhtmlString` for rich text or `ContentArea` for a drop zone | `public virtual string Heading { get; set; }` |
-| **`ContentReference`** | The ID that points at a piece of content | Passed around everywhere |
-| **`IContentLoader`** | Read content by reference (cached) | Controllers, view components, services |
-| **`IContentRepository`** | Read and also save, publish, or delete content | Scheduled jobs, import code |
-| **Block and `ContentArea`** | Reusable chunks of content that editors drop into an area on a page | Most page layouts |
-| **Rendering** | A controller or view component per content type picks the Razor view | `Controllers/`, `Views/` |
-| **Versions and publishing** | Every save is a version. Only the published one is public | Editor UI |
-| **Languages** | The same content in several languages, with fallback rules | Oxy (Spanish), translations work |
-| **Scheduled job** | A background task an admin runs or schedules from the CMS | `ScheduledJobs/*.cs` |
-| **Startup and initialization** | Dependency injection setup in `Startup.cs`, plus `IInitializableModule` hooks | Where most upgrade breakages surface |
-| **DXP** | Optimizely's Azure hosting: Integration → Preproduction → Production | Every client |
+| **Optimizely CMS** | The content management system. Editors build and publish pages in a web UI; developers define what can be edited in C# | Our core product. Version 12 → 13 is the main project type |
+| **.NET** | Microsoft's framework the CMS runs on. CMS 13 requires **.NET 10** | A client still on an older .NET has a bigger upgrade |
+| **DXP** | Optimizely's hosting, on Azure. Three environments: **Integration** → **Preproduction** → **Production** | Developers deploy to Integration; promotions to Preproduction and Production are planned events |
+| **Optimizely Graph** | The new search and content-delivery service. **Required on CMS 13** | Replaces Search & Navigation (`EPiServer.Find`), which is usually the biggest piece of an upgrade |
+| **Opti ID** | Optimizely's single sign-on for editors and admins | Access requests and editor logins go through it |
+| **Commerce** | Optimizely's e-commerce add-on (catalogs, carts, orders) | Only Christie uses it. Doubles the upgrade scope |
+| **Visual Builder** | CMS 13's drag-and-drop page editor | A selling point of CMS 13. OxyChem has a proof of concept |
+| **Opal** | Optimizely's AI assistant inside the CMS | Clients will ask about it |
 
-### Check yourself
-
-You're ready for Week 1 when you can answer these without looking:
-
-1. What's the difference between a page type and a block type?
-2. When would you use `IContentRepository` instead of `IContentLoader`?
-3. An editor saved a change but the public site doesn't show it. What are two likely reasons?
-4. What are the three DXP environments, and which one do developers deploy to directly?
+For the longer version, read [[work/cms13/what-is-cms13|What is CMS 13?]]. It's written for developers, but the first half is a plain overview.
 
 ---
 
-## Week 1 and Week 2
+## Vocabulary you'll hear
 
-Follow [[work/onboarding|New Developer Onboarding]] from Week 1. It's in reading order. The [[work/cms13/cms13-flashcards|CMS 13 Flashcards]] are worth ten minutes a day starting now.
+| Term | Plain meaning |
+|---|---|
+| **Page type / block type** | A template for a kind of page, or a reusable chunk editors drop onto pages. The count of these is a rough size measure of a site |
+| **Content area** | A drop zone on a page where editors place blocks |
+| **Publish** | Every save is a draft version; only the published version is public |
+| **Scheduled job** | A background task an admin runs or schedules from the CMS, like an import or a cleanup |
+| **Find / S&N** | Search & Navigation, the old search service that CMS 13 removes |
+| **Integration / Prepro / Prod** | The three DXP environments, in promotion order |
+| **Promotion** | Moving a tested build from one DXP environment to the next. A deploy cycle runs 20–40 minutes, so a failed one costs real time. Plan promotions; don't squeeze them in |
+| **Content sync** | Copying the database and media from Production down to a lower environment, so testing uses real content |
+| **UAT** | User acceptance testing: the client checks the upgraded site before go-live |
+| **Add-on** | A third-party or Optimizely package installed into the CMS. One with no CMS 13 version is a blocker |
 
 ---
 
-## Week 3 — Client tour
+## How an upgrade runs
 
-You'll work across all of them, so read every client page once. For each one, find out what makes it different from a standard upgrade.
+Every client follows the same four phases. The detail is in [[work/cms13/upgrade-accelerator|CMS 13 Upgrade Accelerator]]; you only need the shape.
+
+| Phase | What happens | What can go wrong |
+|---|---|---|
+| **1. Discovery** | Audit the code: search usage, add-ons, custom code, .NET version | An add-on with no CMS 13 version turns up late |
+| **2. Planning** | Estimate per workstream, agree scope with the client | Search (Find → Graph) is underestimated |
+| **3. Execution** | Developers make the code changes, with Claude Code doing much of the mechanical work | Bugs that compile cleanly and only show in testing |
+| **4. QA and go-live** | Test on Integration, promote to Preproduction for UAT, then Production | Content or configuration that differs between environments |
+
+> [!warning] What actually makes upgrades slip
+> Not the compile errors — those are fast. It's the things that **compile and run without errors but behave wrong**: search returning nothing, a feature quietly switched off, a list that loads empty. That's why the QA phase is long. [[work/cms13/post-upgrade-gotchas|Post-Upgrade Gotchas]] has real examples, and the intro of each section is readable without the code.
+
+For how we size the work, read [[work/cms13/upgrade-estimating|Estimating a CMS 13 Upgrade]]. **Hour figures stay in the assessment documents, not on the wiki**, because the site is public.
+
+---
+
+## Client tour
+
+Read each client page once. For each one, find out what makes it different from a standard upgrade.
 
 | Client | Status | What makes it different | Read |
 |---|---|---|---|
-| **OxyChem** | 🟢 Live on CMS 13 since 2026-09-18 | **Our reference implementation.** When unsure how to do something on CMS 13, look at how OxyChem did it | [[work/clients/oxychem/index\|Overview]], [[work/clients/oxychem/cms13-uat\|UAT]], [[work/clients/oxychem/visual-builder-poc\|Visual Builder POC]] |
+| **OxyChem** | 🟢 Live on CMS 13 since 2026-09-18 | **Our reference implementation.** Proof the process works | [[work/clients/oxychem/index\|Overview]], [[work/clients/oxychem/cms13-uat\|UAT]], [[work/clients/oxychem/visual-builder-poc\|Visual Builder POC]] |
 | **Oxy (oxy.com)** | Staying on CMS 12 for now | A separate engagement from OxyChem. Spanish (`es-CL`) expansion and automated translation | [[work/clients/oxy/index\|Overview]], [[work/clients/oxy/automated-translation\|Automated translation]] |
-| **VHB** | 🔵 Upgrading | Search & Navigation (`EPiServer.Find`) → Graph is the big workstream | [[work/clients/vhb/index\|Overview]], [[work/cms13/search-to-graph\|Search → Graph]] |
-| **Cambro** | 🔵 Upgrading | Two search stacks, Find and NEST/Elasticsearch | [[work/clients/cambro/index\|Overview]] |
-| **Christie** | Assessed 2026-11-19 | The most complex one: CMS 12 → 13 **plus Commerce 14 → 15**, 67 page types | [[work/clients/christie/index\|Overview]], [[work/cms13/upgrade-estimating\|Estimating]] |
+| **VHB** | 🔵 Upgrading | Search & Navigation → Graph is the big workstream | [[work/clients/vhb/index\|Overview]] |
+| **Cambro** | 🔵 Upgrading | Two search stacks, Find and Elasticsearch | [[work/clients/cambro/index\|Overview]] |
+| **Christie** | Assessed 2026-11-19 | The largest: CMS 12 → 13 **plus Commerce 14 → 15**, 67 page types | [[work/clients/christie/index\|Overview]] |
 
 *Statuses as of 2026-12-07.* The client pages hold the current state.
+
+### Where each client's work is tracked
+
+| Client | Board |
+|---|---|
+| OxyChem | Jira `OX` |
+| VHB | Jira `VHBK` |
+| Cambro | Jira `CAMI` |
+| Oxy (oxy.com) | Azure DevOps `oxycorp/oog-dwp-dwo-episerver` |
+
+---
+
+## Optional: see the CMS hands-on
+
+Not required, but half an hour clicking around an editor makes client conversations easier. Ask Eduardo for an editor login on a client's Integration environment, then create a page, add a block, and publish it. If you'd rather run a sample site locally, the Alloy steps are in the Optimizely docs: <https://docs.developers.optimizely.com/content-management-system/docs>.
+
+[[work/cms13/cms13-demo-guide|CMS 13 Demo Runbook]] shows what we demo to colleagues and clients.
 
 ---
 
 ## Checklist
 
-- [ ] Accounts set up: repos, Jira, Azure DevOps (for Oxy), DXP portal, 1Password — ask Eduardo
-- [ ] Alloy site running locally
-- [ ] Week 0 self-check answered
-- [ ] Weeks 1 and 2 of [[work/onboarding|New Developer Onboarding]] read
+- [ ] Accounts set up: Jira, Azure DevOps (for Oxy), DXP portal, 1Password — ask Eduardo
+- [ ] Stack and vocabulary tables read
+- [ ] [[work/cms13/what-is-cms13|What is CMS 13?]] read
+- [ ] How an upgrade runs, plus [[work/cms13/upgrade-estimating|Estimating]] read
 - [ ] Every client page read
-- [ ] Claude Code installed, and [[work/cms13/ai-assisted-upgrade|AI-Assisted Upgrades]] read
-- [ ] First ticket picked up with Eduardo
-- [ ] First fix or addition made to this wiki
+- [ ] Sat in on a standup and a client call for each active client
 
 ## Ask Eduardo, not the wiki
 
-Access, credentials, which ticket comes first, and anything where a wiki page and the code disagree. **Never put a secret, connection string or internal URL on a page here — the site is public.**
+Access, credentials, hour figures, client contacts, and anything where a wiki page seems out of date. **Never put a secret, connection string or internal URL on a page here — the site is public.**
