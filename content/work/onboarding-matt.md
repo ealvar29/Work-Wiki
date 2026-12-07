@@ -16,8 +16,8 @@ Welcome to Jaxon, Matt. This is your path from **"new to Optimizely"** to **"can
 | 2 | How we run an upgrade | [[work/onboarding#week-2--how-an-upgrade-actually-runs\|General onboarding, Week 2]] |
 | 3 | Our clients and what makes each one different | [[#week-3--client-tour\|Client tour]] below |
 
-> [!tip] Every client codebase you'll open is on CMS 12
-> Most of our work is moving them to CMS 13. So learn CMS 12 basics first, because that's the code you'll be reading. Then learn what CMS 13 changes about it.
+> [!tip] Every client codebase you'll open still starts on CMS 12
+> Most of our work is moving them to CMS 13. So the basics come first, then what CMS 13 changes, because you'll be reading CMS 12 code and writing CMS 13 code.
 
 ---
 
@@ -30,14 +30,21 @@ The wiki doesn't cover these, because it assumes you already know them. Use the 
 
 ### Build the Alloy sample site
 
-Alloy is Optimizely's sample site. Building one is the fastest way to see every concept below in real code. It runs locally on CMS 12.
+Alloy is Optimizely's sample site. Building one is the fastest way to see every concept below in real code. Run this from a folder **outside any git repo**, such as `C:\dev`:
 
 ```bash
 dotnet new install EPiServer.Templates
-dotnet new epi-alloy-mvc --name AlloyPlayground
+dotnet new epi-alloy-mvc --name AlloyPlayground -o AlloyPlayground
 ```
 
-Follow the docs' getting-started page for the database step. When you can log in at `/episerver/cms`, create a page, and see it render, Week 0 is done.
+`-o` matters. Without it, the template writes into the current folder and tries to overwrite whatever `.gitignore` and `README.md` are already there.
+
+The template generates a **CMS 13** site (`EPiServer.CMS` 13.5.0 on `net10.0`), so you'll be learning the basics on the new version. It uses SQL Server Express LocalDB and local ASP.NET Identity logins, so you don't need an Opti ID account. Follow the generated `README.md` for the database step. When you can log in at `/ui/cms`, create a page, and see it render, Week 0 is done.
+
+*Verified 2026-12-07 against `EPiServer.Templates` 2.1.0. Re-check what a newer template targets with `grep -E "TargetFramework|EPiServer.CMS\"" AlloyPlayground/AlloyPlayground.csproj`.*
+
+> [!note] The client code you'll read is CMS 12
+> The basics below are the same in both versions. The differences are in the namespaces, the startup code, and the `/episerver/cms` → `/ui/cms` editor URL — which is exactly what Weeks 1 and 2 cover.
 
 ### The concepts to learn
 
