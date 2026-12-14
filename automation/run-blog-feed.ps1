@@ -76,9 +76,11 @@ $prompt = 'You are the weekly blog-feed agent for this wiki. Read CLAUDE.md, the
 
 $allowed = @(
     'Read', 'Glob', 'Grep',
-    'Edit(content/**)',
-    'Edit(automation/blog-feed-log.md)',
-    'Edit(automation/.feed-pr-body.md)',
+    # Leading / anchors each rule to the repo root. A bare path resolves against the shell's
+    # current directory, so once the agent ran `cd automation/.inbox` every edit was refused.
+    'Edit(/content/**)',
+    'Edit(/automation/blog-feed-log.md)',
+    'Edit(/automation/.feed-pr-body.md)',
     'Bash(npx quartz build:*)'
 ) -join ','
 
