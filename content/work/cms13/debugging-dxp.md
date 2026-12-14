@@ -45,6 +45,23 @@ Build your observability in from the start:
 
 Previous DXP versions had simpler remote debugging, but architectural changes to the managed platform removed that capability. Don't fight the platform — invest in logging instead.
 
+## Self-service read-only SQL access (new, December 2026)
+
+DXP now offers **temporary read-only SQL access** to the environment database without a support ticket. *Per Tomas Hensrud Gulla, 2026-12-08; check the portal for current limits.*
+
+1. Open the PaaS portal and go to the **Troubleshoot** tab.
+2. Scroll to the bottom section, choose the environment and click **Request access**.
+3. Wait a few seconds for the connection details.
+4. Connect from your SQL client with **Entra ID** (the same user as the portal) and enter the database name explicitly.
+
+| Limit | Value |
+|---|---|
+| Duration | Up to 4 hours |
+| Source | Your specified IP address only |
+| Operations | Read only |
+
+For in-CMS querying (including writes, which you should avoid in production) there is the community add-on `Gulla.Episerver.SqlStudio`.
+
 ## First-boot crash loops
 
 When an environment won't start at all (warmup returns 503), it's usually a startup
@@ -140,3 +157,4 @@ GROUP BY CAST(Saved AS date) ORDER BY d DESC;
 ## Sources
 
 - [Mike — Remote Debugging in Optimizely DXP: What Is Actually Possible?](https://world.optimizely.com/blogs/mike/dates/2026/4/remote-debugging-in-optimizely-dxp-what-is-actually-possible-/) *(Apr 2026)*
+- [Tomas Hensrud Gulla — Finally! Read-Only SQL Access to Your Optimizely DXP Database](https://www.gulla.net/en/blog/read-only-sql-access-to-your-optimizely-dxp-database/) *(2026-12-08)*

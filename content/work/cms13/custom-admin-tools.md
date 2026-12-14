@@ -50,6 +50,21 @@ _contentRepository.MoveToWastebasket(contentReference, "Unused asset cleanup");
 
 Use `Html.CreatePlatformNavigationMenu()` in your views to keep the standard CMS chrome around your tool. It maintains editor context and feels native.
 
+## Example: environment badge in the edit toolbar
+
+A small way to extend the CMS UI without a frontend build, shown on CMS 13.7.1 by Pär Wissmark (2026-12-02): three parts, no extra packages.
+
+| Part | What |
+|---|---|
+| Endpoint | Controller returning `IHostEnvironment.EnvironmentName` and the version of `typeof(ContentData).Assembly`, guarded by `[Authorize(Policy = CmsPolicyNames.CmsEdit)]` and `[ResponseCache(NoStore = true)]` |
+| Registration | `module.config` `clientResources` entries (`epi-resource.head` for CSS, `epi-resource.body` for JS) pointing at files under `wwwroot/ClientResources` |
+| UI | JS waits (`MutationObserver`, 5 s timeout) for `#epi-navigation-root > #opti-actions-panel`, then inserts a colour-coded `<span>` before it |
+
+- Use `textContent`, not `innerHTML`, for the label; skip the preview frame (`window.self !== window.top`).
+- 🟠 **Placement depends on the toolbar's DOM structure, not an extension point.** A future CMS release may break the selector, so re-check after upgrades.
+- Every deployment sharing one ASP.NET Core environment name shows the same label.
+
 ## Sources
 
 - [Daniel Ovaska — Creating an Admin Tool for Unused Assets](https://world.optimizely.com/blogs/Daniel-Ovaska/) *(Apr 2026)*
+- [Pär Wissmark — Which environment am I in? Adding an environment badge to Optimizely CMS 13](http://parwissmark.wordpress.com/?p=507) *(2026-12-02)*

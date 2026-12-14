@@ -888,6 +888,8 @@ The CLI (`dotnet build`) works fine with the system SDK; only VS-hosted builds a
 
 After upgrading to `EPiServer.CMS` **13.5.0** the login page and editor UI use the new Optimizely logo. If you customised the login page (own CSS, or images replaced under `/Util/images/`), **re-check it**: some files were renamed or removed and the stylesheet was rewritten. CMS 12 did not get the new look, including 12.35.0. *Per Tomas Hensrud Gulla, 2026-10-30.*
 
+**Commerce Connect sites: update `EPiServer.Commerce` to 15.6.0 or later.** Commerce got the same brand update a month later (released 2026-11-25) and **requires CMS 13.5.0 or later**. Between 2026-10-27 and 2026-11-25, a site on CMS 13.5.0 with an older Commerce Connect shows mismatched fonts, colours, buttons or dialogs in the Catalog, Marketing, Order Management, Customers and Settings views. It is display only; data is unaffected. On CMS 13.4.x or earlier, updating `EPiServer.Commerce` pulls in the required CMS packages. After deploying, clear the browser cache. *Per Bien Nguyen (Optimizely), 2026-12-01.*
+
 ---
 
 ## Related
@@ -903,3 +905,4 @@ After upgrading to `EPiServer.CMS` **13.5.0** the login page and editor UI use t
 - [Optimizely CMS 13 and errors when creating pages after upgrade — Tomas Hensrud Gulla (OMVP), gulla.net, 2026](https://www.gulla.net/en/blog/optimizely-cms-13-and-errors-when-creating-pages-after-upgrade)
 - Internal upgrade field notes — Jaxon Digital, May 2026
 - [Tomas Hensrud Gulla — New logo and login page in Optimizely CMS 13.5](https://www.gulla.net/en/blog/new-logo-and-login-page-in-optimizely-cms-13.5/) *(2026-10-30)*
+- [Bien Nguyen — Upgrading to the new Optimizely brand UI: update CMS and Commerce Connect together](https://world.optimizely.com/blogs/bien-nguyen/dates/2026/12/upgrading-to-the-new-optimizely-brand-ui-update-cms-and-commerce-connect-together/) *(2026-12-01)*
