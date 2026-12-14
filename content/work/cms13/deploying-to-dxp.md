@@ -710,6 +710,25 @@ On 2026-10-27 Optimizely published a security advisory for Node.js **22.x, 24.x 
 
 Mechanism: the DXP build fetches the newest patch of the major you configured **only when it builds a new container image**, so an unchanged redeploy would keep the old runtime. Support gave no timing recommendation beyond "as soon as feasible".
 
+## Bring your own Cloudflare zone (Orange-to-Orange)
+
+DXP supports putting **your own Cloudflare zone in front of Optimizely's** ("O2O": two proxied zones). Your zone's settings apply first; anything you don't configure keeps Optimizely's setting. It gives you your own WAF and rate-limit rules, edge redirects, cache rules, Bot Management scores, analytics and full API/Terraform access. Optimizely's 24/7 incident response still applies. *Per Jacob Pretorius (Niteco), 2026-12-04.*
+
+**Prerequisite:** the DXP hostname must already sit on the Cloudflare for SaaS zone (its target ends in `dxp.optimizely.com`; check **Hostnames** in the DXP Management Portal). If not, raise a support ticket to migrate it first.
+
+1. Buy a Cloudflare package through a partner, with last month's and last year's bandwidth from the existing zone to hand.
+2. Ask Optimizely support to release the domain hold and export their zone's page rules.
+3. Clone the DNS records into your zone, switch the name servers, keep records grey cloud (DNS only).
+4. Apply baseline WAF, bot, cache and alert settings.
+5. Point the CNAME at the `*.dxp.optimizely.com` value.
+6. Enable the orange cloud on the records that should use O2O. Support warned of a transient `1014` error; the author saw none.
+
+| Gotcha | Detail |
+|---|---|
+| **Two caches** | After a deploy, purge the DXP zone (portal) **and** your own zone (dashboard or API webhook) |
+| Error caching | The author hit `404`s cached in Optimizely's zone until Optimizely changed it to respect origin error headers. Cross-check status codes between the two zones |
+| Unsupported with O2O | Rocket Loader, Always Online, WebSockets; Argo and Load Balancing only on Optimizely's zone |
+
 ## Related
 
 - [[debugging-dxp|Debugging in Optimizely DXP]]
@@ -718,3 +737,4 @@ Mechanism: the DXP build fetches the newest patch of the major you configured **
 ## Sources
 
 - [Madhu Anbalagan — Optimizely DXP Alert: Are You Affected by the October 2026 Node.js Security Vulnerabilities?](https://madhuanbalagan.com/?p=5125) *(2026-11-02)*
+- [Jacob Pretorius — Setting Up Cloudflare Orange-to-Orange for Optimizely DXP Customers](https://world.optimizely.com/blogs/jacob-pretorius/dates/2026/12/setting-up-cloudflare-orange-to-orange-for-optimizely-dxp-customers/) *(2026-12-04)*
